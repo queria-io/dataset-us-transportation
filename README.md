@@ -41,3 +41,17 @@ Changes to individual partitions still require a separate update test.
 To run locally, follow the setup through `uv run python prepare.py`, then
 run `uv run --locked python -m ci.verify_lake`. Regular PR checks use two
 synthetic rows to exercise the same DuckLake code without fetching NAD.
+
+## Private review destination
+
+The manual Apply requests private creation of `queria/us_transportation` if
+missing. Existing datasets retain their visibility. The build checks the
+authenticated owner, name and visibility before writing any address rows.
+An unknown or public destination stops the build. A repository merge or
+the national verification job alone does not register a dataset.
+
+Use this full snapshot for private review only. Before public distribution,
+check both the address region and contributing provider. A provider may
+supply points in neighboring states. Exclude unreviewed combinations and
+apply protected-address removals before constructing a public snapshot.
+Do not make the private dataset or its historical versions public.
