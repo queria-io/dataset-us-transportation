@@ -1,0 +1,80 @@
+$schema: https://fdl.queria.io/schemas/table/v1.json
+table: nad.points
+title:
+  ja: National Address Database（住所点）
+  en: National Address Database — Address points
+description:
+  ja: '番地・道路名・座標のある行のみ。地域によって収録範囲が違います。名簿用ではありません。州法に従ってください。 出典 USDOT National Address
+    Database r24
+
+
+    住所の位置を示す地理データです。居住者情報は収録していません。郵送や勧誘の名簿には利用しないでください。再配布、保護対象住所、商用利用について適用される法令を遵守してください。'
+  en: 'Only NAD rows with house number, street and usable coordinates. Coverage varies.
+    Not intended for mailing lists. State restrictions apply. Source USDOT National
+    Address Database r24
+
+
+    Geographic address points only. The file contains no list of residents. Do not
+    use it as a mailing or solicitation list. Observe applicable restrictions on redistribution,
+    protected addresses and commercial use. A location in the data does not imply
+    permission to contact an occupant.'
+primary_key:
+- state_code
+- source_id
+sources:
+- nad
+columns:
+- name: state_code
+  title:
+    en: State code
+- name: source_id
+  title:
+    en: Source id
+- name: house_number
+  title:
+    en: House number
+- name: street_name
+  title:
+    en: Street name
+- name: county_name
+  title:
+    en: County name
+- name: municipality
+  title:
+    en: Municipality
+- name: postal_city
+  title:
+    en: Postal city
+- name: urbanization
+  title:
+    en: Urbanization
+- name: postal_code
+  title:
+    en: Postal code
+- name: placement
+  title:
+    en: Placement
+- name: provider
+  title:
+    en: Provider
+- name: lifecycle
+  title:
+    en: Lifecycle
+- name: longitude
+  title:
+    en: Longitude
+- name: latitude
+  title:
+    en: Latitude
+- name: geometry
+  title:
+    en: Geometry
+- name: source_sha256
+  title:
+    en: Source sha256
+- name: source_url
+  title:
+    en: Source url
+- name: retrieved_at
+  title:
+    en: Retrieved at

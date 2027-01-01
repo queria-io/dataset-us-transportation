@@ -1,0 +1,21 @@
+name: Apply reviewed release
+on:
+  workflow_dispatch:
+    inputs:
+      approved:
+        description: Confirm review of release, coverage, legal conditions and destination visibility
+        required: true
+        type: boolean
+        default: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && inputs.approved
+    permissions:
+      contents: read
+      id-token: write
+    uses: queria-io/dataset-shared/.github/workflows/sync.yml@main
+    with:
+      dataset_name: us_transportation
+      prepare: uv run python prepare.py
+      free_disk: true
+      timeout_minutes: 240
