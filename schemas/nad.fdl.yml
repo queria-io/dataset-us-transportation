@@ -1,0 +1,5 @@
+$schema: https://fdl.queria.io/schemas/schema/v1.json
+schema: nad
+title:
+  ja: National Address Database（住所点）
+  en: National Address Database — Address points

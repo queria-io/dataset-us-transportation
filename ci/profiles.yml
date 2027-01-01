@@ -1,0 +1,11 @@
+us_transportation:
+  target: '{{ env_var(''US_TARGET'', ''local'') }}'
+  outputs:
+    local:
+      type: duckdb
+      path: data/us_transportation.duckdb
+      threads: 1
+      schema: main
+      extensions: [spatial]
+      settings:
+        memory_limit: 2GB

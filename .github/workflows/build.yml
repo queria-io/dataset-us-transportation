@@ -1,0 +1,19 @@
+name: Build
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: git clone --depth=1 https://github.com/queria-io/dataset-shared.git shared
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: python3 shared/scripts/check_models.py models
+      - run: uv run --with jsonschema python shared/scripts/check_fdl.py .
+      - run: uv run python -m unittest ci.test_prepare
+      - run: uv run python -m ci.test_prepare
+      - run: uv run dbt build --profiles-dir ci
+      - run: uv run python -m ci.verify_lake --fixture

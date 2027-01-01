@@ -1,0 +1,46 @@
+{
+  "name": "us_transportation",
+  "title": {
+    "ja": "National Address Database（住所点）",
+    "en": "National Address Database — Address points"
+  },
+  "description": {
+    "ja": "番地・道路名・座標のある行のみ。地域によって収録範囲が違います。名簿用ではありません。州法に従ってください。 出典 USDOT National Address Database r24\n\n収録は45州・D.C.・米領バージン諸島の一部。HI・MI・MS・NH・NV・PRは未収録。\n\n住所の位置を示す地理データです。居住者情報は収録していません。郵送や勧誘の名簿には利用しないでください。再配布、保護対象住所、商用利用について適用される法令を遵守してください。",
+    "en": "Only NAD rows with house number, street and usable coordinates. Coverage varies. Not intended for mailing lists. State restrictions apply. Source USDOT National Address Database r24\n\nNAD r24. The address point projection covers 45 states, D.C. and the U.S. Virgin Islands to varying degrees. There are no included rows for HI, MI, MS, NH, NV or PR. Not intended for mailing lists. State restrictions apply.\n\nGeographic address points only. The file contains no list of residents. Do not use it as a mailing or solicitation list. Observe applicable restrictions on redistribution, protected addresses and commercial use. A location in the data does not imply permission to contact an occupant."
+  },
+  "topics": {
+    "ja": [
+      "米国",
+      "住所点"
+    ],
+    "en": [
+      "United States",
+      "Address points"
+    ]
+  },
+  "language": "en",
+  "spatial_coverage": [
+    "US"
+  ],
+  "licenses": [
+    {
+      "id": "source-terms",
+      "title": "USDOT NAD disclaimer",
+      "url": "https://www.transportation.gov/mission/open/gis/national-address-database/national-address-database-nad-disclaimer",
+      "share_alike": false,
+      "attribution_required": false
+    }
+  ],
+  "sources": [
+    {
+      "id": "nad",
+      "title": "USDOT National Address Database r24",
+      "url": "https://www.transportation.gov/mission/open/gis/national-address-database/national-address-database-nad-disclaimer"
+    }
+  ],
+  "$schema": "https://fdl.queria.io/schemas/dataset/v1.json",
+  "fdl:dbt": {
+    "manifest": "target/manifest.json",
+    "sql": true
+  }
+}
