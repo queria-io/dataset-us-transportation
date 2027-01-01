@@ -20,6 +20,12 @@ class Delivery(unittest.TestCase):
             [b'a,b\n1,"line\ntwo"\n', b"a,b\n2,test"],
         )
 
+    def test_chunk_independence(self):
+        text = b"a,b\n1,abc\n2,def\n3,ghi\n4,jkl\n"
+        expected = [b"a,b\n1,abc\n2,def\n", b"a,b\n3,ghi\n4,jkl\n"]
+        for cut in range(len(text)):
+            self.assertEqual(list(batches([text[:cut], text[cut:]], 8)), expected)
+
     def test_stream(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "fixture.zip"
