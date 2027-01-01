@@ -22,3 +22,22 @@ Set NAD_ARCHIVE to an existing ZIP for offline acquisition. Both paths verify th
 Review the [USDOT disclaimer](https://www.transportation.gov/mission/open/gis/national-address-database/national-address-database-nad-disclaimer) and state restrictions. Do not use this dataset for mailing or solicitation lists. Before distribution, review commercial reuse in NM, NC and IN, territorial conditions in VI, and procedures for suppressing protected addresses and updating historical releases. These are outstanding review items. Do not assume unrestricted use.
 
 Update nad.json, the regional integrity checks and FDL descriptions together for a reviewed revision. Validate national counts and compare a clean build with a partition refresh. The Apply workflow requires manual confirmation on main and an existing authorized Queria dataset. Confirm visibility and removal procedures before running it. Merging does not publish any data.
+
+## Verify the national build without publishing
+
+After merge, choose **Actions → Verify national NAD build → Run workflow**
+on main. The workflow needs read access to the repository. It does not use
+the Apply workflow, request a catalog token, or upload any data artifacts.
+On a disposable hosted runner with less than 25 GB free it first removes
+unused Android, .NET and Haskell SDKs, then checks available space again.
+
+The download and projection use the pin in `nad.json`. The verifier checks
+the input receipts and runs dbt twice in a temporary local DuckLake catalog.
+It compares every region count with the pin on both runs and requires the
+same Parquet paths and SHA-256 digests after the unchanged run. See the job
+summary for counts and elapsed times. This tests an unchanged refresh.
+Changes to individual partitions still require a separate update test.
+
+To run locally, follow the setup through `uv run python prepare.py`, then
+run `uv run --locked python -m ci.verify_lake`. Regular PR checks use two
+synthetic rows to exercise the same DuckLake code without fetching NAD.

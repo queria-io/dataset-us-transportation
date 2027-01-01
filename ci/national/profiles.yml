@@ -1,0 +1,20 @@
+us_transportation:
+  target: verify
+  outputs:
+    verify:
+      type: duckdb
+      path: ":memory:"
+      database: us_transportation
+      schema: main
+      threads: 1
+      extensions: [sqlite_scanner, ducklake, spatial]
+      config_options:
+        memory_limit: 4GB
+      attach:
+        - path: "ducklake:{{ env_var('NAD_CHECK_CATALOG') }}"
+          alias: us_transportation
+          is_ducklake: true
+          options:
+            DATA_PATH: "{{ env_var('NAD_CHECK_DATA') }}"
+            META_TYPE: "'sqlite'"
+            DATA_INLINING_ROW_LIMIT: 0

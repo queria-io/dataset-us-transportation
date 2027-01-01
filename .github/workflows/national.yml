@@ -1,0 +1,36 @@
+name: Verify national NAD build
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: verify-national-nad
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: git clone --depth=1 https://github.com/queria-io/dataset-shared.git shared
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      - run: python3 shared/scripts/check_models.py models
+      - run: uv run --with jsonschema python shared/scripts/check_fdl.py .
+      - name: Check national scratch space
+        run: |
+          # Reclaim unused SDKs only on the disposable GitHub-hosted VM.
+          if [[ "$RUNNER_ENVIRONMENT" == "github-hosted" && $(df -B1 --output=avail . | tail -1) -lt 25000000000 ]]; then
+            sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          fi
+          df -h .
+          python3 -c 'import shutil,sys; sys.exit("Need 25 GB free") if shutil.disk_usage(".").free < 25_000_000_000 else None'
+      - name: Download and check the pinned USDOT archive
+        run: uv run --locked python prepare.py
+      - name: Compare clean and unchanged DuckLake builds
+        run: uv run --locked python -m ci.verify_lake
