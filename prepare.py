@@ -55,14 +55,20 @@ def batches(chunks, limit=128 * 2**20):
             end = buf.index(b"\n") + 1
             header = bytes(buf[:end])
             del buf[:end]
-        if len(buf) < limit or header is None:
+        if header is None:
             continue
-        end = buf.rfind(b"\n") + 1
-        if end and buf.count(b'"', 0, end) % 2 == 0:
+        # Match the reviewed loader's fixed read followed by readline().
+        # Deflate block boundaries must not affect CSV dialect detection.
+        while len(buf) > limit:
+            end = buf.find(b"\n", limit) + 1
+            while end and buf.count(b'"', 0, end) % 2:
+                end = buf.find(b"\n", end) + 1
+            if not end:
+                if len(buf) > 2 * limit:
+                    raise ValueError("No complete CSV record boundary")
+                break
             yield header + buf[:end]
             del buf[:end]
-        elif len(buf) > 2 * limit:
-            raise ValueError("No complete CSV record boundary")
     if not header or buf.count(b'"') % 2:
         raise ValueError("Incomplete CSV")
     if buf:
@@ -75,6 +81,7 @@ def project(db, chunks, work, expected):
     parts.mkdir()
     out = work / "nad"
     out.mkdir()
+    rejected = 0
     for i, data in enumerate(chunks):
         block.write_bytes(data)
         db.execute(
@@ -83,7 +90,7 @@ def project(db, chunks, work, expected):
           County, Inc_Muni as city, Post_City as postal, Urbnztn_PR as urb,
           State as st, Zip_Code as zip, try_cast(Longitude as double) as lng,
           try_cast(Latitude as double) as lat, Placement, NAD_Source as provider, Lifecycle
-          from read_csv(?,header=true,all_varchar=true,delim=',',strict_mode=false,
+          from read_csv(?,header=true,all_varchar=true,delim=',',quote='"',escape='"',strict_mode=false,
             store_rejects=true,parallel=false)
           where AddNo_Full is not null and StNam_Full is not null
             and try_cast(Longitude as double) between -180 and 180
@@ -92,7 +99,13 @@ def project(db, chunks, work, expected):
         """,
             [str(block), str(parts / str(i))],
         )
+        rejected += db.execute(
+            "select count(distinct line) from reject_errors"
+        ).fetchone()[0]
         db.execute("delete from reject_errors")
+        if (i + 1) % 50 == 0:
+            print(f"Read {i + 1} batches, {rejected} rejected records", flush=True)
+    print(f"Total rejected records: {rejected}", flush=True)
     if {p.name[3:] for p in parts.glob("*/st=*")} != set(expected):
         raise ValueError("Unexpected region coverage")
     for code, count in expected.items():
@@ -101,13 +114,13 @@ def project(db, chunks, work, expected):
             "copy (select * from read_parquet(?, hive_partitioning=true)) to ? (format parquet,compression zstd)",
             [str(parts / f"*/st={code}/*.parquet"), str(dest)],
         )
-        if (
-            db.execute("select count(*) from read_parquet(?)", [str(dest)]).fetchone()[
-                0
-            ]
-            != count
-        ):
-            raise ValueError(f"Unexpected row count for {code}")
+        actual = db.execute(
+            "select count(*) from read_parquet(?)", [str(dest)]
+        ).fetchone()[0]
+        if actual != count:
+            raise ValueError(
+                f"Unexpected row count for {code}: expected {count}, got {actual}"
+            )
     return out
 
 
