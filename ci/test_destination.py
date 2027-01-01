@@ -14,6 +14,15 @@ class Destination(unittest.TestCase):
             UUID(package["fdl:id"]), UUID("01a2d32f-aaa3-700a-b7ad-2f1e8211153b")
         )
 
+    def test_private_review_terms(self):
+        # Queria requires explicit flags even when FDL accepts omission.
+        package = json.loads(Path("datapackage.json").read_text())
+        self.assertTrue(package["licenses"])
+        for license_info in package["licenses"]:
+            self.assertIs(license_info["commercial_use"], False)
+            for key in ("share_alike", "attribution_required"):
+                self.assertIsInstance(license_info[key], bool)
+
     def test_visibility(self):
         private = {
             "handle": "queria",
